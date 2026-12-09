@@ -1,0 +1,44 @@
+// Template: .devcontainer/devcontainer.json for a Python + Node + Docker Compose web app.
+// Replace <...> values; delete what the project does not use.
+{
+  "name": "<Project name>",
+  // Match the project's Python pin; image major version pinned (e.g. 3-3.12-bookworm).
+  "image": "mcr.microsoft.com/devcontainers/python:<image-major>-<python>-bookworm",
+
+  "features": {
+    "ghcr.io/devcontainers/features/node:2": { "version": "<node-major>" },
+    // Separate Docker engine inside the container; volumes persist with the codespace.
+    "ghcr.io/devcontainers/features/docker-in-docker:4": {},
+    // Optional: Claude Code CLI + VS Code extension (installs after the node feature).
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1": {}
+  },
+
+  // Codespaces machine floor. Image builds are slow below 4 cores.
+  "hostRequirements": { "cpus": 4, "memory": "8gb", "storage": "32gb" },
+
+  // Dev-server port that does not collide with the Compose frontend port.
+  "containerEnv": { "DEV_SERVER_PORT": "5173" },
+
+  "forwardPorts": [8080, 5173, 8000],
+  "portsAttributes": {
+    "8080": { "label": "App (Docker Compose)", "onAutoForward": "notify" },
+    "5173": { "label": "App (dev server, hot reload)", "onAutoForward": "notify" },
+    "8000": { "label": "API docs", "onAutoForward": "silent" },
+    "5432": { "label": "PostgreSQL (internal)", "onAutoForward": "ignore" }
+  },
+  "otherPortsAttributes": { "onAutoForward": "silent" },
+
+  // Prepare only: .env with generated secrets, pinned tools, locked dependencies.
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+
+  "customizations": {
+    "codespaces": { "openFiles": ["README.md"] },
+    "vscode": {
+      "extensions": ["ms-python.python", "dbaeumer.vscode-eslint", "esbenp.prettier-vscode"],
+      "settings": {
+        "python.defaultInterpreterPath": "${containerWorkspaceFolder}/backend/.venv/bin/python"
+      }
+    }
+  },
+  "remoteUser": "vscode"
+}

@@ -1,0 +1,4 @@
+* text=auto
+# Scripts run on Linux/macOS and in containers: always LF.
+*.sh text eol=lf
+*.py text eol=lf

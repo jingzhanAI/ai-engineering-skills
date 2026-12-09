@@ -1,0 +1,42 @@
+name: Validate skills
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # full history for the secret scan
+          persist-credentials: false
+      - name: Secret scan (gitleaks v8.30.1, full history, redacted)
+        run: |
+          docker run --rm -v "$PWD:/repo:ro" \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
+            ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
+            git /repo --redact --no-banner --verbose
+      - name: Validate skills (frontmatter, links, scripts, privacy)
+        run: python3 tools/validate_skills.py
+      - name: Script test suite (includes GitHub API test for resolve-action-pin)
+        env:
+          RUN_NETWORK_TESTS: "1"
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash tests/run-tests.sh
+      - name: Shell scripts use LF line endings
+        # `git ls-files --eol` reports endings as stored in the repository (i/lf, i/crlf).
+        run: |
+          bad="$(git ls-files --eol -- '*.sh' | awk '$1 != "i/lf" {print $NF}')"
+          if [ -n "$bad" ]; then echo "::error::Non-LF line endings in: $bad"; exit 1; fi
