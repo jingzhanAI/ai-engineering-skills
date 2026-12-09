@@ -139,6 +139,8 @@ echo '{}' >"$F/foundry.config.json"
 M="$TMP/migrated-app"
 mkdir -p "$M/src"
 printf '| Endpoint | Replaces |\n| --- | --- |\n| GET /api/rooms | `useOsdkObjects(Rooms)` |\n' >"$M/README.md"
+# Prose that explains removed platform config must not count either.
+printf 'We removed `.npmrc` (`_authToken=${TOKEN}`) and the JEMMA_ CI variables.\n' >>"$M/README.md"
 printf 'export const rooms = () => fetch("/api/rooms");\n' >"$M/src/api.ts"
 expect_output "imports of a generated" "scanner finds the generated SDK" bash "$MIG/scan-foundry-artifacts.sh" "$F"
 expect_output "- Rooms" "scanner lists imported object types" bash "$MIG/scan-foundry-artifacts.sh" "$F"

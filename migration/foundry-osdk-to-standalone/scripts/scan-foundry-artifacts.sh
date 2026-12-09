@@ -46,8 +46,11 @@ report() { # report <label> <lines...>
 section "Platform configuration files"
 report "Foundry hosting / CI / template metadata" \
   "$(files | grep -E '(^|/)(foundry\.config\.json|templateConfig\.json|\.env\.code-workspaces)$|(^|/)\.jemma/|(^|/)\.patches/' || true)"
-report "CI file referencing Foundry job tooling" "$(grep_tree 'JEMMA_|osdk-app|foundry-artifacts-api' | cut -d: -f1 | sort -u)"
-report "Private registry config (.npmrc etc.)" "$(grep_tree 'artifacts/api|_authToken=' | cut -d: -f1 | sort -u)"
+prose_re='\.(md|txt|rst)$'
+report "CI file referencing Foundry job tooling" \
+  "$(grep_tree 'JEMMA_|osdk-app|foundry-artifacts-api' | cut -d: -f1 | sort -u | grep -vE "$prose_re" || true)"
+report "Private registry config (.npmrc etc.)" \
+  "$(grep_tree 'artifacts/api|_authToken=' | cut -d: -f1 | sort -u | grep -vE "$prose_re" || true)"
 
 section "OSDK dependencies and generated SDK"
 report "package.json @osdk/* dependencies" "$(grep_tree '"@osdk/[a-z-]+"[[:space:]]*:' | grep 'package.json' || true)"
