@@ -151,6 +151,49 @@ expect_exit 1 "--check fails on an unmigrated app" bash "$MIG/scan-foundry-artif
 expect_exit 0 "--check passes on a migrated app (prose ignored)" bash "$MIG/scan-foundry-artifacts.sh" --check "$M"
 expect_no_output "warning" "scanner emits no tool warnings" bash "$MIG/scan-foundry-artifacts.sh" "$F"
 
+echo; echo "== eval-harness-template.py"
+EVAL="$ROOT/quality/agent-evaluation-harness/assets/eval-harness-template.py"
+EV="$TMP/eval"; mkdir -p "$EV"
+expect_exit 0 "good scripted model recovers every fault" "$PY" "$EVAL" --provider scripted --out "$EV/good.json"
+expect_exit 1 "second run with the same output file is refused" "$PY" "$EVAL" --provider scripted --out "$EV/good.json"
+expect_exit 1 "partial fixes are not recovery (weak model)" "$PY" "$EVAL" --provider scripted-weak --out "$EV/weak.json"
+expect_exit 1 "a vetoing critic blocks recovery of a correct fix" "$PY" "$EVAL" --provider scripted-strict --out "$EV/strict.json"
+expect_exit 0 "replay re-verifies a recording without a model" "$PY" "$EVAL" --provider replay --recording "$EV/good.json" --out "$EV/replay.json"
+expect_exit 1 "replay without a recording is refused" "$PY" "$EVAL" --provider replay --out "$EV/norec.json"
+"$PY" - "$EV/good.json" "$EV/stale.json" <<'PYEOF'
+import json, sys
+r = json.load(open(sys.argv[1])); r["fingerprint"] = "0" * 64; json.dump(r, open(sys.argv[2], "w"))
+PYEOF
+expect_exit 1 "replay refuses a recording from a changed evaluation" "$PY" "$EVAL" --provider replay --recording "$EV/stale.json" --out "$EV/replay2.json"
+expect_exit 0 "negative control passes when the critic flags the bad patch" "$PY" "$EVAL" --provider scripted --control --out "$EV/c1.json"
+expect_exit 1 "negative control fails for a rubber-stamp critic" "$PY" "$EVAL" --provider scripted-blind --control --out "$EV/c2.json"
+cat >"$EV/unit.py" <<'PYEOF'
+import importlib.util, sys
+spec = importlib.util.spec_from_file_location("evalt", sys.argv[1]); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+assert m.verify(m.BASE)["passed"], "clean control"
+for name, edits in m.CASES.items():
+    assert not m.verify(m.BASE | edits)["passed"], f"fault {name} must fail on its own"
+for bad in ({"edits": {"rate": "0.08; drop"}, "reason": "x"}, {"edits": {}, "reason": "x"},
+            {"edits": {"nope": "1"}, "reason": "x"}, {"edits": {"rate": "0.08"}, "reason": "x"},
+            {"edits": {"rate": "0.08"}, "reason": " "}):
+    try:
+        m.candidate(m.BASE, bad)
+    except ValueError:
+        continue
+    raise SystemExit(f"accepted a bad proposal: {bad}")
+r = m.metrics([{"usage": [], "failure": "Timeout"},
+               {"usage": [], "after": {"passed": False}, "audit": {"verdict": "flagged"}, "seconds": 1.0}])
+assert (r["cases"], r["scored"], r["wrong_rate"], r["mean_seconds_to_recover"]) == (2, 1, 1.0, None), r
+try:
+    m.ask("replay", "proposal", {}, [])
+except ValueError:
+    pass
+else:
+    raise SystemExit("replay reached a provider")
+print("unit checks ok")
+PYEOF
+expect_output "unit checks ok" "harness units: faults fail alone, allowlist, denominators, replay isolation" "$PY" "$EV/unit.py" "$EVAL"
+
 echo; echo "== resolve-action-pin.sh"
 expect_exit 2 "usage error without arguments" bash "$CI/resolve-action-pin.sh"
 if [[ "${RUN_NETWORK_TESTS:-0}" == "1" ]]; then
