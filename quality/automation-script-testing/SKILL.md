@@ -42,3 +42,7 @@ wrong answers.
 
 Case studies with root causes and fixes:
 [references/lessons-learned.md](references/lessons-learned.md).
+
+The same discipline for application rules (eligibility, validation of model output,
+stale checks), with a worked mutation list:
+[references/app-rule-mutation-checks.md](references/app-rule-mutation-checks.md).

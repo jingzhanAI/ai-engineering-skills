@@ -18,8 +18,11 @@ loads `SKILL.md` when a task matches, and opens references or runs scripts only 
 | [devops/ci-pipeline](devops/ci-pipeline/SKILL.md) | Hardened GitHub Actions: SHA pins, secret scan, real-database migrations, Compose end-to-end job, Dependabot cooldown |
 | [migration/foundry-osdk-to-standalone](migration/foundry-osdk-to-standalone/SKILL.md) | Move a Palantir Foundry OSDK React app to React + FastAPI + PostgreSQL |
 | [backend/fastapi-cookie-jwt-auth](backend/fastapi-cookie-jwt-auth/SKILL.md) | Username/password auth with JWTs in httpOnly cookies, roles, and correct React session handling |
+| [backend/rules-first-ai-ranking](backend/rules-first-ai-ranking/SKILL.md) | Add LLM ranking where code decides who is allowed and the model only ranks the eligible: strict validation, no fallback, no-candidates short-circuit, provenance |
+| [backend/reviewable-change-workflow](backend/reviewable-change-workflow/SKILL.md) | Named transactional actions with audit, stale-proposal detection, approval that re-checks rules, throwaway database branches |
 | [frontend/chic-app-style](frontend/chic-app-style/SKILL.md) | Editorial, hospitality-grade UI style: ivory, aubergine, serif display, fine rules |
 | [quality/automation-script-testing](quality/automation-script-testing/SKILL.md) | Prove scripts and checks correct: both-direction tests, mutation testing, cross-platform pitfalls, lessons learned |
+| [quality/readme-demo-capture](quality/readme-demo-capture/SKILL.md) | Real README screenshots and a captioned demo video from headless Chrome, regenerable by script, embedded so it plays on GitHub |
 
 ### Scripts
 
@@ -86,6 +89,7 @@ CI runs both on every push and pull request (`.github/workflows/validate.yml`).
 | Content | Origin |
 | --- | --- |
 | All skills, references, scripts, tests, and tools | Written for this repository with an AI coding assistant (Claude), from the author's own engineering work: migrating a hotel operations app to a standalone stack. Generalized; no project code, credentials, organization identifiers, or personal data are included. |
+| `backend/rules-first-ai-ranking`, `backend/reviewable-change-workflow`, `quality/readme-demo-capture`, and the single-container and app-rule-mutation references | Written with an AI coding assistant (Claude) from the author's second project, a small staffing console (FastAPI, SQLite, an LLM ranking step), including its tests, mutation checks, and demo recording. Generalized; no project data or credentials are included. Code samples in the references were executed during authoring. |
 | `migration/foundry-osdk-to-standalone` | Describes the publicly documented structure of OSDK React apps (the `@osdk/create-app` template is Apache-2.0, palantir/osdk-ts) and the author's migration method. Product names are used only to identify the source platform. Contains no Foundry code. |
 | `frontend/chic-app-style` | The style name was inspired by a Foundry example. The author's own design direction was developed with ChatGPT; that text is not reproduced here. The principles and component guidance in this folder were written independently in this repository. `assets/tokens.css` is **generated** by `scripts/generate_tokens.py` from an OKLCH design spec defined in that script (target lightness, chroma, and hue per role, WCAG contrast targets, a 1.25 modular type scale, a 4px spacing grid). An earlier draft copied token values from a platform-generated stylesheet; it was replaced before publication, and no color, font, or layout value from that stylesheet remains beyond generic conventions (4px grid, `1rem` base, common radii). |
 | Third-party tools referenced | gitleaks, GitHub Actions, Dev Container features, and Docker images are referenced by name and version, not redistributed. |

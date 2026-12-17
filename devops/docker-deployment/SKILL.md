@@ -22,6 +22,8 @@ proves the stack works through the same entry point a browser uses.
    [assets/nginx-spa-proxy.conf](assets/nginx-spa-proxy.conf).
 4. **Smoke test.** Adapt [assets/smoke-test.template.sh](assets/smoke-test.template.sh);
    run it locally and in CI. Confirm it fails when it should (e.g. wrong password).
+4b. **Small app, no PostgreSQL?** One container with FastAPI serving the static UI and
+   SQLite on a volume: [references/single-container-sqlite.md](references/single-container-sqlite.md).
 5. **Verify on the real database engine.** Tests on SQLite miss PostgreSQL behavior
    (foreign keys, time zones). Known failure modes and fixes:
    [references/troubleshooting.md](references/troubleshooting.md).
